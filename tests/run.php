@@ -194,6 +194,12 @@ section('Nixs templates');
     eq('component page: exactly one document', substr_count($p2, '<!DOCTYPE'), 1);
     eq('component page cached render identical', $r('page2'), $p2);
 
+    $codeExample = $r('code-example');
+    has('code-block preserves include directives as source', $codeExample, "@include(&#039;partials.navbar&#039;)");
+    has('code-block preserves escaped expressions as source', $codeExample, '{{ $user-&gt;name }}');
+    has('code-block preserves control directives as source', $codeExample, '@if($user)');
+    has('code-block preserves nested component syntax as source', $codeExample, "@nixscomponent(&#039;Alert&#039;");
+
     $loop = $r('loop', ['items' => ['a', 'b']]);
     has('@include sees loop variable (1)', $loop, 'partial loop a');
     has('@include sees loop variable (2)', $loop, 'partial loop b');
