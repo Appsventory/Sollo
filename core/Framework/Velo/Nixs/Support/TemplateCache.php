@@ -15,6 +15,23 @@ class TemplateCache
     protected static bool $enabled = true;
     protected static ?string $cacheDir = null;
 
+    public static function setCacheDir(string $cacheDir): void
+    {
+        if ($cacheDir === '' || str_contains($cacheDir, "\0")) {
+            throw new \InvalidArgumentException('Template cache directory must be a valid path.');
+        }
+
+        if (!is_dir($cacheDir) && !@mkdir($cacheDir, 0755, true) && !is_dir($cacheDir)) {
+            throw new \RuntimeException("Unable to create template cache directory '{$cacheDir}'.");
+        }
+
+        if (!is_writable($cacheDir)) {
+            throw new \RuntimeException("Template cache directory '{$cacheDir}' is not writable.");
+        }
+
+        self::$cacheDir = rtrim($cacheDir, '/\\');
+    }
+
     public static function enable($enabled = true): void
     {
         self::$enabled = (bool) $enabled;

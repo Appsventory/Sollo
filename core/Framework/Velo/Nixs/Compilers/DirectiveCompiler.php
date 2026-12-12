@@ -642,7 +642,10 @@ class DirectiveCompiler
             $args = substr($content, $start + strlen($matches[0][0]), $current - $start - strlen($matches[0][0]) - 1);
             [$name, $variables] = self::parseIncludeArguments($args);
             $body = self::normalizeComponentBody(substr($content, $current, $end - $current));
-            $compiledBody = \Core\Framework\Velo\Nixs\NixsCompiler::compileContent($body);
+            $componentName = trim($name, " \t\n\r\0\x0B'\"");
+            $compiledBody = in_array($componentName, ['code-block', 'components.code-block'], true)
+                ? "<?php echo base64_decode('" . base64_encode($body) . "'); ?>"
+                : \Core\Framework\Velo\Nixs\NixsCompiler::compileContent($body);
             $ns = '\\Core\\Framework\\Velo\\Nixs\\NixsCompiler';
 
             $output .= "<?php ob_start(); ?>" . $compiledBody

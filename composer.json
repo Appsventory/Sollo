@@ -31,7 +31,8 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "test": [
-            "@php tests/run.php"
+            "@php tests/run.php",
+            "@php tests/package-consumer.php"
         ],
         "serve": [
             "@php fany serve"
