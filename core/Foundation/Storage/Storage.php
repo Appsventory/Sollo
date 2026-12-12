@@ -13,6 +13,8 @@ namespace Core\Foundation\Storage;
  */
 class Storage
 {
+    protected static ?string $rootDirectory = null;
+
     public static function path(string $path = ''): string
     {
         $root = self::root();
@@ -128,7 +130,20 @@ class Storage
      */
     public static function root(): string
     {
+        if (self::$rootDirectory !== null) {
+            return self::$rootDirectory;
+        }
+
         // core/Foundation/Storage -> 3 levels up = project root
         return dirname(__DIR__, 3) . '/public/storage';
+    }
+
+    public static function setRoot(string $rootDirectory): void
+    {
+        if ($rootDirectory === '' || str_contains($rootDirectory, "\0")) {
+            throw new \InvalidArgumentException('Storage root must be a valid path.');
+        }
+
+        self::$rootDirectory = rtrim($rootDirectory, '/\\');
     }
 }

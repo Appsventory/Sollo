@@ -6,6 +6,16 @@ use Core\Foundation\Routing\Router;
 
 class RouteServiceProvider
 {
+    protected string $applicationPath;
+
+    public function __construct(?string $applicationPath = null)
+    {
+        $this->applicationPath = rtrim(
+            $applicationPath ?? dirname(__DIR__, 2),
+            DIRECTORY_SEPARATOR
+        );
+    }
+
     /**
      * Define route model bindings, pattern filters, etc.
      */
@@ -59,6 +69,6 @@ class RouteServiceProvider
      */
     protected function basePath($path = '')
     {
-        return dirname(__DIR__, 2) . ($path ? DIRECTORY_SEPARATOR . ltrim($path, DIRECTORY_SEPARATOR) : '');
+        return $this->applicationPath . ($path ? DIRECTORY_SEPARATOR . ltrim($path, DIRECTORY_SEPARATOR) : '');
     }
 }

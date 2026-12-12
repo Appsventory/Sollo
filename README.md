@@ -58,6 +58,48 @@ storage/             Cache, logs, compiled views
 database/            SQLite file (gitignored)
 ```
 
+## Using Sollo from another application
+
+The framework can be installed as a Composer VCS dependency. Register the
+repository and require a release or development branch:
+
+```json
+{
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/Appsventory/Sollo.git"
+        }
+    ],
+    "require": {
+        "appsventory/sollo": "dev-main"
+    }
+}
+```
+
+In the consuming application's front controller, point route loading, Nixs
+views, compiled-view cache, and public storage at the application root. The
+framework's existing standalone entry point remains unchanged when no root is
+passed.
+
+```php
+$root = dirname(__DIR__);
+
+require $root . '/vendor/autoload.php';
+
+\Core\Support\Env::load($root . '/.env');
+\Core\Framework\Velo\Nixs\Support\PathResolver::setBasePath($root);
+\Core\Framework\Velo\Nixs\Support\TemplateCache::setCacheDir($root . '/storage/framework/views');
+\Core\Foundation\Storage\Storage::setRoot($root . '/public/storage');
+\Core\Framework\Exceptions\ErrorHandler::register();
+
+(new \Core\Providers\RouteServiceProvider($root))->boot();
+\Core\Foundation\Routing\Router::dispatch();
+```
+
+Do not copy `core/` into each application. Keep application controllers, routes,
+middleware, views, and public assets in the consuming repository.
+
 ## Assets & storage
 
 Files under `public/` are web-accessible. Uploads go to **`public/storage/`** (no symlink, no `storage:link`).
