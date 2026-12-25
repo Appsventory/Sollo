@@ -147,28 +147,30 @@ class HttpErrorRenderer
         $name = Sollo::NAME;
         $ErrorHandler = Sollo::ERROR_HANDLER_VERSION;
 
-        $fileBasename = basename($codePreview["file"]);
-        $filePath = htmlspecialchars(str_replace(dirname(__DIR__, 3), "", $file));
-        $exceptionClassEsc = htmlspecialchars($exceptionClass);
-        $messageEsc = htmlspecialchars($message);
-        $urlEsc = htmlspecialchars($requestData["url"]);
+        $fileBasename = htmlspecialchars(basename($codePreview["file"]), ENT_QUOTES, 'UTF-8');
+        $filePath = htmlspecialchars(str_replace(dirname(__DIR__, 3), "", $file), ENT_QUOTES, 'UTF-8');
+        $exceptionClassEsc = htmlspecialchars($exceptionClass, ENT_QUOTES, 'UTF-8');
+        $messageEsc = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+        $urlEsc = htmlspecialchars($requestData["url"], ENT_QUOTES, 'UTF-8');
+        $methodEsc = htmlspecialchars((string) ($requestData["method"] ?? ''), ENT_QUOTES, 'UTF-8');
+        $ipEsc = htmlspecialchars((string) ($requestData["ip"] ?? ''), ENT_QUOTES, 'UTF-8');
 
         // Build code lines
         $codeLines = '';
         foreach ($codePreview["lines"] as $lineNum => $lineCode) {
             $errorClass = $lineNum == $codePreview["errorLine"] ? "error-line pl-4" : "";
-            $codeLines .= "<div class='line py-1 {$errorClass}'><code>" . htmlspecialchars($lineCode) . "</code></div>";
+            $codeLines .= "<div class='line py-1 {$errorClass}'><code>" . htmlspecialchars($lineCode, ENT_QUOTES, 'UTF-8') . "</code></div>";
         }
 
         // Build stack trace
         $stackTraceHTML = '';
         foreach ($data['stackTrace'] as $frame) {
             $showCondition = $frame["isVendor"] ? "false" : "true";
-            $functionEsc = htmlspecialchars($frame["function"]);
+            $functionEsc = htmlspecialchars($frame["function"], ENT_QUOTES, 'UTF-8');
 
             $fileInfo = '';
             if ($frame["file"] !== "[internal function]") {
-                $filePathEsc = htmlspecialchars(str_replace(dirname(__DIR__, 3), "", $frame["file"]));
+                $filePathEsc = htmlspecialchars(str_replace(dirname(__DIR__, 3), "", $frame["file"]), ENT_QUOTES, 'UTF-8');
                 $lineInfo = $frame["line"] ? "<span class='text-yellow-400'>:{$frame["line"]}</span>" : "";
                 $fileInfo = "<div class='text-xs text-gray-500'>{$filePathEsc}{$lineInfo}</div>";
             } else {
@@ -191,7 +193,7 @@ class HttpErrorRenderer
         // GET Parameters
         $getParams = '';
         if (!empty($requestData["get"])) {
-            $getJson = json_encode($requestData["get"], JSON_PRETTY_PRINT);
+            $getJson = htmlspecialchars(json_encode($requestData["get"], JSON_PRETTY_PRINT), ENT_QUOTES, 'UTF-8');
             $getParams = <<<HTML
             <div>
                 <div class="text-xs text-gray-500 uppercase mb-2">GET Parameters</div>
@@ -203,7 +205,7 @@ class HttpErrorRenderer
         // POST Data
         $postData = '';
         if (!empty($requestData["post"])) {
-            $postJson = json_encode($requestData["post"], JSON_PRETTY_PRINT);
+            $postJson = htmlspecialchars(json_encode($requestData["post"], JSON_PRETTY_PRINT), ENT_QUOTES, 'UTF-8');
             $postData = <<<HTML
             <div>
                 <div class="text-xs text-gray-500 uppercase mb-2">POST Data</div>
@@ -214,20 +216,20 @@ class HttpErrorRenderer
 
         // Session Data
         $sessionHTML = !empty($sessionData)
-            ? "<div class='bg-gray-900 rounded p-4 font-mono text-sm max-h-96 overflow-y-auto'><pre>" . json_encode($sessionData, JSON_PRETTY_PRINT) . "</pre></div>"
+            ? "<div class='bg-gray-900 rounded p-4 font-mono text-sm max-h-96 overflow-y-auto'><pre>" . htmlspecialchars(json_encode($sessionData, JSON_PRETTY_PRINT), ENT_QUOTES, 'UTF-8') . "</pre></div>"
             : "<div class='text-center py-8 text-gray-500'><svg class='w-12 h-12 mx-auto mb-3 opacity-50' fill='none' stroke='currentColor' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4'/></svg>No session data</div>";
 
         $lineCounter = $codePreview["errorLine"] - count($codePreview["lines"]) / 2;
-        $copyTextJson = json_encode(
+        $copyTextJson = htmlspecialchars(json_encode(
             "{$exceptionClass}: {$message}\nFile: {$file}:{$line}",
             JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR
-        );
-        $googleQuery = urlencode($exceptionClass . " " . $message);
-        $soQuery = urlencode($message);
+        ), ENT_QUOTES, 'UTF-8');
+        $googleQuery = htmlspecialchars(urlencode($exceptionClass . " " . $message), ENT_QUOTES, 'UTF-8');
+        $soQuery = htmlspecialchars(urlencode($message), ENT_QUOTES, 'UTF-8');
 
-        $headersJson = json_encode($requestData["headers"], JSON_PRETTY_PRINT);
-        $serverJson = json_encode($serverData, JSON_PRETTY_PRINT);
-        $envJson = json_encode($environmentData, JSON_PRETTY_PRINT);
+        $headersJson = htmlspecialchars(json_encode($requestData["headers"], JSON_PRETTY_PRINT), ENT_QUOTES, 'UTF-8');
+        $serverJson = htmlspecialchars(json_encode($serverData, JSON_PRETTY_PRINT), ENT_QUOTES, 'UTF-8');
+        $envJson = htmlspecialchars(json_encode($environmentData, JSON_PRETTY_PRINT), ENT_QUOTES, 'UTF-8');
         $phpVersion = PHP_VERSION;
         $phpOS = php_uname("s");
 
@@ -387,9 +389,9 @@ class HttpErrorRenderer
                                 <div>
                                     <div class="text-xs text-gray-500 uppercase mb-2">Request Details</div>
                                     <div class="grid grid-cols-2 gap-4 text-sm">
-                                        <div><span class="text-gray-500">Method:</span> <span class="text-yellow-400">{$requestData["method"]}</span></div>
+                                        <div><span class="text-gray-500">Method:</span> <span class="text-yellow-400">{$methodEsc}</span></div>
                                         <div><span class="text-gray-500">URL:</span> <span class="text-blue-400">{$urlEsc}</span></div>
-                                        <div><span class="text-gray-500">IP:</span> <span>{$requestData["ip"]}</span></div>
+                                        <div><span class="text-gray-500">IP:</span> <span>{$ipEsc}</span></div>
                                     </div>
                                 </div>
                                 {$getParams}
