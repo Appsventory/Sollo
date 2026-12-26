@@ -90,6 +90,23 @@ if (!function_exists('abort')) {
 }
 
 /**
+ * Redirect when a condition is truthy.
+ */
+if (!function_exists('jump')) {
+    function jump($condition, string $url, int $status = 302): void
+    {
+        if (!$condition) {
+            return;
+        }
+
+        $url = str_replace(["\r", "\n"], '', $url);
+        http_response_code($status);
+        header("Location: {$url}");
+        exit;
+    }
+}
+
+/**
  * Public asset URL (file under public/).
  * asset('css/app.css') => /css/app.css
  */
