@@ -31,3 +31,9 @@ Thumbs.db
 *.swp
 *.swo
 CHANGELOG.md
+
+# Local architecture notes and routing; keep out of versioned commits.
+/ARCHITECTURE_RULES.md
+/DigiTV_Lab_Arsitektur.md
+/FILE_OWNERSHIP_REGISTRY.md
+/LOCAL_REPO_ROUTING.md
